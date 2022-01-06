@@ -38,4 +38,52 @@ var position = ObjectToTrack.position + ObjectToTrack.rotation * Delta;
 transform.LookAt(ObjectToTrack);
 ```
 
+Now maybe you want to have a camera control and can look side to side. No problem. 
+We will make the camera movement dependent on the mouse movement in the x and y axes.
+We create variables who describe angle and we are going to use `Quaterion.Euler` function. 
+This function takes 3 variables corresponding to the three axes (x, y, z). We want to look side to side only in x axis so the other two we are set on 0.
+
+```
+float cameraAngle = 0f;
+cameraAngle += Input.GetAxis(„Mouse X”);
+var quaterion = Quaterion.Euler(0, cameraAngle, 0);
+var position = ObjectToTrack.position + ObjectToTrack.rotation * quaterion * Delta;
+transform.rotation *= Quaterion.Eurler(-10f, 0, 0);
+```
+
+### Twisting the ship and more realistic movement
+We need to create two variables. The first will determine in degrees how much the ship can turn. The second one will be about the actual turn of the ship.
+Now in update function we are create section who is responsible for actual swing of the ship.
+Now we can assign this swing to rigidbody component using `Rigidbody.rotation`.
+So that the Quaternion is in relation to the object, and not to the world, we will make an assignment with multiplication.
+We don't want to make ship swing dependent on time so we multiply current angle by time that has passed since last frame. 
+The quaternion is ALWAYS to the left side of the multiplication and the vector is to the right side! 
+
+```
+public float MaxAngle = 30f;
+float CurrentAngle = 0;
+var targetAngle = 0;
+
+if(Input.GetKey(KeyCode(A))
+	targetAngle = -MaxAngle;
+if(Input.GetKey(KeyCode(D))
+	targetAngle = MaxAngle;
+CurrentAngle = Mathf.Lerp(CurrentAngle, targetAngle, Time.deltaTime / 2f);
+
+rigidbody.rotation *= Quaterion.Euler(Vector3.up * CurrentAngle * Time.deltaTime);
+rigidbody.velocity = rigidbody.rotation * Vector3.forward * CurrentSpeed;
+```
+Because our ship is built for many elements we must create new `empty object` and place all the pieces of the ship in its center. Now we can move this object and the entire ship will move with it! 
+Now we can rotate this object and imitate moveing ship in the ocean. Use `localRotation` because it uses an object reference, this means that such an object will also be affected by the movement of the ship.
+
+```
+public Transform ShipModel;
+var rotationX = Mathf.Sin(Time.timeSinceLevelLoad) * 2f;  //*2 powiększamy zakres ruchu
+var ratationZ = -CurrentAngle / 2f;
+ShipModel.localRotation = Quaterion.Euler(rotationX, 0, rotationZ);
+```
+
+### Shooting Bullets 
 xxx
+
+ 

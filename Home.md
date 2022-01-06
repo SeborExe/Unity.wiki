@@ -84,6 +84,87 @@ ShipModel.localRotation = Quaterion.Euler(rotationX, 0, rotationZ);
 ```
 
 ### Shooting Bullets 
-xxx
+First we need to create bullet prefab and reference to this object in script. Add two addictional variables which will store information about the place where the ball appeared. 
+Next we are looking if player press button (for exaple Space). If no fuction will end (return). Otherwise the bullet will be spawned. 
+If we have a bulle we can give him speed. So we will refer to its rigidbody component.
+
+```
+public GameObject CannonBallPrefab;
+public Vector3 SpawnPosition;
+public Vector3 ShootDirection;
+
+if (!Input.GetKeyDown(KeyCode.Space))
+	return;
+var ball = Instantiate(CannonBallPrefab);
+ball.transform.position = transform.position + transform.rotation * SpawnPosition;
+var rigidbody = ball.GetComponent<Rigidbody>();
+rigidbody.velocity = transform.rotation * ShootDirection;
+```
+But we must to limit shot speed. We can create variable and look if time since last shoot is lower than shoot period. 
+
+```
+public float ShootPerioid = 1f;
+float LastShootTime = 0f;
+
+if (Time.timeSinceLevelLoad – LastShootTime < ShootPerioid)
+	return;
+LastShootTime = Time.timeSinceLevelLoad;
+```
+Next we must destroy bullet object. We execut this when bullet collide with water or ground or something else or after 10 sec when the bullet hits nothing. Also in collision point we generete relevant particles dependent on the object hit by the ball.
+
+```
+void Start() {
+     Destroy(gameObject, 10f);
+}
+private void OnCollisionEnter(Collision collision) {
+     var layedID = collision.collider.gameObject.layer;
+     var layedName = LayerMask.LayerToName(layerID);
+     Destroy(gameObject);
+}
+
+public GameObject WaterParticles;
+public GameObject TerrainParticles;
+
+GameObject particlesObject = null
+if (layerName = „Water”)
+     particlesObject = WaterParticles;
+if (layerName = „Terrain”)
+     particlesObject = TerrainParticles;
+
+var position = collision.contacts[0].point;
+Instatntiate(particlesObject, position, Quaterion.identity);
+```
+Also we can make the shooting direction depend on the side the player is looking at. First we must create new enumerator with directions.
+Then we will assign enum value to angle. And we must create new place where bullet prefab will be spawn (places on the sides of the ship).
+
+```
+public enum CameraLookDirection { FORWARD, RIGHT, BACKWARD, LEFT }
+
+public CameraLookDirection GetCameraLookDirection() {
+     var angle = Mathf.DeltaAngle(0, cameraAngle);
+     if (-45< angle && angle < 45)
+          return CameraLookDirection.FORWARD;
+     if (45< angle && angle < 135)
+          return CameraLookDirection.RIGHT;
+     if (-135< angle && angle < -45)
+          return CameraLookDirection.LEFT;
+     return CameraLookDirection.BACKWARD;
+}
+
+public Vector3 LeftSpawnPosition;
+public Vector3 LeftShootDirection;
+public Vector3 RightSpawnPosition;
+public Vector3 RightShootDirection;
+
+var camera = FindObjectOfType<Camera>();
+var direction = camera.GetCameraLookDirection();
+
+if (direction == CameraLookDirection.FORWARD || CameraLookDirection.BACKWARD)
+     return;
+Tworzymy dwie wyżej wspomniane brakujące zmienne
+var lookLeft = direction == CameraLookDirection.LEFT;
+var SpawnPosition = lookLeft ? LeftSpawnPosition : RightSpawnPosition;
+var ShootDirection = lookLeft ? LeftShootDirection : RightShootDirection;
+```
 
  

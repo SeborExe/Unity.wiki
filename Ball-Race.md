@@ -107,7 +107,7 @@ FindObjectOfType<Spphere>().CanMove = false;
 FindObjectOfType<Spphere>().CanMove = true;
 ```
 
-5. End of game condition
+## 5. End of game condition
 At the finish line create collider with set onTrigger. Now check if player touch this collider and if player found all crystals. If not return else player win!
 ```
 private void OnTriggerEnter(Collider other) {

@@ -79,4 +79,76 @@ FindObjectOfType<GameController>().UpdateCrystalCounterText();
 ```
 
 ## 4. Countdown before takeoff
-xxx
+Same like with crystal script first we must create Text object. 
+```
+public Text CountDownText;
+```
+Next we create coroutine where we count from 5 to 0 and wait 1 sec before each number. 
+```
+IEnumerator CountDownCoroutine() {
+     CountDownText.enabled = true;
+     for (int i=5; i>9; i++ {
+          CountDownText.text = i.ToString();
+          yield return new WaitForSeconds(1f);
+          }
+          CountDownText.text = „Start!”
+          yield return new WaitForSeconds(1f);
+          CountDownText.enabled = false;
+     }
+```
+We schould also take away the player's ability to move during the countdown. Well create new bool variable and give player opportunity to move only if this variable is true.
+```
+public bool CanMove = false;
+if (!CanMove) return;
+```
+And finally in the start of coroutine we set this variable on false and when countdown text is equal to 0 to true
+```
+FindObjectOfType<Spphere>().CanMove = false;
+FindObjectOfType<Spphere>().CanMove = true;
+```
+
+5. End of game condition
+At the finish line create collider with set onTrigger. Now check if player touch this collider and if player found all crystals. If not return else player win!
+```
+private void OnTriggerEnter(Collider other) {
+     if (other.name != „Sphere”);
+     FindObjectOfType<GameController>().CheckIfEndOfGame();
+}
+
+public void CheckIfEndOfGame() {
+     var endOfGame = FindObjectOfType<Crystal>().All(crystal => !crystal.Active);
+     if (!endOfGame) return;
+}
+```
+Now we can show any announcement when player won or loose. We must create text object and condition who check if player won or loose and show correct announcement. And in `CheckIfEndOfGame` function we must set `EndOfGame` variable on true. 
+```
+public Text EndOfGameText;
+EndOfGameText.enabled = false;
+
+public void EndOfGame(bool win) {
+     EndOfGameText.enabled = true;
+     EndOfGameText.text = win ? „WIN” : „LOOSE”;
+}
+
+EndOfGame(true); //in CheckIfEndOfGame function
+```
+Finally we must create the possibility of failure. Give collider to ground and in script we check if player touch this ground. If yes we set CanMove variable to false, change player velocity to 0 and start Game Over Coroutine where we show correct announcement and play Looser Song. 
+```
+private void OnCollisionEnter(Collision collision) {
+     if (collision.gameObject.name != „Sphere”) return;
+     FindObjectOfType<GameController>().EndOfGame(false);
+}
+
+FindObjectOfType<Sphere>().CanMove = false;
+FindObjectOfType<Sphere>().GetComponent<Rigidbody>().velocity = Vector3.zero;
+
+public AudioClip GameWinSound;
+public AudioClip GameLooseSound;
+IEnumerator EndOfGameCoroutine(bool win) {
+      yield return new WaitForSeconds(1f);
+
+     var audioSource = GetComponent<AudioSource>();
+     audioSource.clip = win ? GameWinSound : GameLooseSound;
+     audioSource.Play();
+}
+```

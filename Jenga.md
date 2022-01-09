@@ -34,4 +34,24 @@ AxisX = Mathf.Clamp(AxisX, -85f, 0f);
 ```
 
 ## 2. Block physics
+On the board we will have two typs of block. Normal and special. So we must create bool variable who describe that type. Also we create two variables who contains info about materials (about normal and special block materials because they are different). And of course we create variable with `if` statement who assign this material to block. But before that we need access to to renderer component:
+```
+public bool IsSpecial = false;
+public Material NormalMaterial:
+public Material SpecialMaterial;
 
+var targetMaterial = IsSpecial ? SpecialMaterial : NormalMaterial; 
+var renderer = GetComponent<Renderer>();
+renderer.material = targetMaterial;
+```
+If the player clicks the block, he should start moving towards the camera. So we are going to use `OnMouseDrag` function. First we need to find camera position. Next we calculate force direction and we are adding force to block rigidbody component. But (this is important) we must normalize force direction, that is make its direction remain while the length is 1:
+```
+private void OnMouseDrag() {
+     var cameraPosition = FindObjectOfType<Camera>().transform.position;
+}
+var direction = (cameraPosition – transform.position).normalized;
+GetComponent<Rigidbody>().AddForce(direction * 60f);
+```
+
+## 3. GameController
+xxx

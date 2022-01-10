@@ -54,4 +54,27 @@ GetComponent<Rigidbody>().AddForce(direction * 60f);
 ```
 
 ## 3. GameController
-xxx
+First we should create big sphere trigger area. We are going to look if all basics blocks are outside of it and if all specials blocks are inside of it. 
+Now we only create `Debug.Log` to check if everything is okey
+```
+public void OnTriggerExit(Collider other) {
+     var block = other.GetComponent<Block>();
+     if (block == null) return;
+}
+if (block.IsSpecial)
+     Debug.Log(„porażka”);
+Debug.Log(„Ciągnij dalej”);
+
+Destroy(block.gameObject);
+```
+Now we are going to use Linq to check if all special blocks are inside our sphere area and if not we are show anouncement
+```
+public int CountBlocks(bool special) {
+     return FindObjectOfType<Block>()
+          .Where(block => block.IsSpecial == special)
+          .Count();
+}
+else if (CountBlocks(false) == 1)
+     Debug.Log(„win”);
+```
+

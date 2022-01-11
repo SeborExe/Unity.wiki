@@ -78,3 +78,52 @@ else if (CountBlocks(false) == 1)
      Debug.Log(„win”);
 ```
 
+## 4. Countdown at the end of the game
+After player will pull out all normal blocks game should wait some second and show correct announcement. If in this time any special block fell of the board this announcement will be something like: Loose!. 
+Well we must create Text object and on the start set it visibility on false. Next we are going to create coroutine inside where we show correct announcement depend on `won` varaible. 
+```
+public Text TextComponent;
+TextComponent.endabled = false;
+
+IEnumerator EndGameCoroutine(bool won) {
+     TextComponent.enabled = true;
+     ...
+     TextComponent.text = won ? „Wygrales” : „Przegrales”;
+}
+```
+Next we should create new variable who store information about amount of special blocks and we are going to use Linq to describe how many block is special. 
+And at the end when player pull out all normal blocks we show coundtown timer and after 5s we are looking if actual number of special blocks is equal to number special block at the beginning of the game (because during the countdown any special block could fell of. 
+```
+int NumberOfSpecialBlockAtTheBeginning;
+NumberOfSpecialBlockAtTheBeginning = CountBlocks(special : true);
+
+if (won) {
+     for (int i=5, i >0; i++){
+          TextComponent.text = i.ToString();
+          yield return new WaitForSeconds(1f);
+     }
+if (NumberOfSpecialBlockAtTheBeginning != CountBlocks(special : true))
+     won = false;
+}
+```
+
+## 5. Block movement
+During countdown player shouldn't has possibility to move any block. Well we can create new bool variable who describe this possibility and when player is clicking on block so in `OnMouseDrag` function we should check state of this variable. Also in countdown coroutine we must set this variable to false.
+```
+public bool IsPlaying = true;
+
+if (FindObjectOfType<GameController>().IsPlaying == false)
+     return;
+
+IsPlaying = false;
+if (IsPlaying == false)
+     yield break;
+```
+
+## 6. Lightning
+We can change lightings on Window/Lightnings/settings or pernamently for all scenes in script. 
+```
+RenderSetting.ambientLight = Color.white;
+RenderSetting.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+```
+

@@ -29,4 +29,4 @@ To create animation of tile rotation we are going to use Lerp method and put ins
 transform.rotation = Quaterion.Lerp(transform.rotation, targetRotation, Time.deltaTime * 5f);
 ```
 
-## 2. Generator Planszy
+## 2. Board generator
